@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+
+    <div th:fragment="footer" style="font-family: 'PTBandocheB', sans-serif; font-size: small; height: 100%">
+        <footer class="page-footer text-center mt-3">
+            <div class="inner">
+                <div>
+                    <a href="/">
+                        <img src="/img/로고 수정본.png" alt="" style="width: 100px; height: 100px"/>
+                    </a>
+                </div>
+
+                <div class="btn-group">
+                    <a href="introduce" class="introduce" data-bs-toggle="modal" style="color: black; text-decoration-line: none;" data-bs-target="#introduce">회사소개</a>
+                    <a href="term1" class="term1" data-bs-toggle="modal" style="color: black; text-decoration-line: none;" data-bs-target="#term1">&nbsp; 이용약관 &nbsp;</a>
+                    <a href="term2" class="term2" data-bs-toggle="modal" style="color: black; text-decoration-line: none;" data-bs-target="#term2">개인정보처리방침</a>
+                </div>
+
+                <div class="info">교육용 팀 프로젝트 · 실제 사업자 정보가 아닙니다.</div>
+
+                <p class="copyright">
+                    &copy; <span class="this-year"></span> 2024 JJAJO PROJECT.
+                </p>
+
+                <div class="modal" id="introduce" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header" style="border: none">
+                                <h4 class="modal-title">회사소개</h4>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <img src="/img/main.jpg" width="100%" class="rounded img-fluid " alt="...">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal" id="term1" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header" style="border: none">
+                                <h4 class="modal-title text-center">이용약관</h4>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                 <textarea style=" resize: none; width: 100%; height: 300px" class="form-control" id="termsText" rows="3" readonly>
+서비스 이용 약관
+
+제 1 조 (목적)
+
+이 약관은 [달려라 맛차!] (이하 "사이트")이 제공하는 모든 서비스의 이용과 관련하여 사이트와 회원 간의 권리, 의무 및 책임사항, 기타 필요한 사항을 규정함을 목적으로 합니다.
+
+제 2 조 (용어의 정의)
+
+1. "회원"이라 함은 사이트에 접속하여 이 약관에 동의하고 사이트가 제공하는 서비스를 이용하는 자를 말합니다.
+2. "아이디"라 함은 회원의 식별과 서비스 이용을 위하여 회원이 설정하고 사이트가 승인한 이메일 형식의 문자와 숫자의 조합을 말합니다.
+3. "비밀번호"라 함은 회원이 부여받은 아이디와 일치된 회원임을 확인하고 비밀보호를 위해 회원이 설정한 문자와 숫자의 조합을 말합니다.
+
+제 3 조 (약관의 효력 및 변경)
+
+1. 이 약관은 회원이 회원가입 시 동의함으로써 그 효력이 발생합니다.
+2. 사이트는 관련 법령을 위배하지 않는 범위에서 이 약관을 개정할 수 있으며, 개정된 약관은 적용 일자 및 개정 사유를 명시하여 사이트 초기 화면에 공지함으로써 효력이 발생합니다.
+
+제 4 조 (회원가입)
+
+1. 회원가입은 회원이 약관의 내용에 동의한 후 정해진 가입 양식에 따라 회원정보를 기입하고 "회원가입" 버튼을 누르는 방법으로 이루어집니다.
+2. 사이트는 다음 각 호에 해당하는 경우 회원가입을 거부하거나 취소할 수 있습니다.
+	- 타인의 명의를 사용하여 신청한 경우
+	- 허위 정보를 기재한 경우
+	- 사회 질서 및 미풍양속을 저해할 목적으로 신청한 경우
+
+제 5 조 (회원의 의무)
+
+1. 회원은 관계 법령, 이 약관의 규정, 이용 안내 및 사이트가 통지하는 사항을 준수하여야 하며, 기타 사이트의 업무에 방해되는 행위를 해서는 안 됩니다.
+2. 회원은 자신의 아이디와 비밀번호를 타인에게 양도하거나 대여할 수 없습니다.
+
+제 6 조 (서비스 제공의 중단)
+
+사이트는 다음 각 호에 해당하는 경우 서비스 제공을 중단할 수 있습니다:
+
+1. 시스템 정기 점검 또는 보수 시
+2. 천재지변, 국가 비상사태 등 불가항력의 사유가 발생한 경우
+3. 기타 사이트가 서비스 운영상 필요하다고 판단되는 경우
+
+제 7 조 (계약 해지 및 이용 제한)
+
+1. 회원은 언제든지 서면, 이메일 등을 통해 회원 탈퇴를 요청할 수 있으며, 사이트는 즉시 회원 탈퇴를 처리합니다.
+2. 사이트는 회원이 다음 각 호의 행위를 한 경우 사전 통지 없이 이용 계약을 해지하거나 서비스 이용을 제한할 수 있습니다:
+	- 공공질서 및 미풍양속에 반하는 행위를 한 경우
+	- 범죄 행위에 관련된 경우
+	- 기타 사이트가 이용을 중단할 정당한 사유가 있는 경우
+            </textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal" id="term2" tabindex="-1">
+                    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+                        <div class="modal-content">
+                            <div class="modal-header" style="border: none">
+                                <h4 class="modal-title text-center">개인정보처리방침</h4>
+                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                            </div>
+                            <div class="modal-body">
+                                <textarea style="border: 1px solid lightgray; resize: none; width: 100%; height: 300px" class="form-control" id="privacyText" rows="3" readonly>
+개인정보 처리방침
+
+제 1 조 (개인정보의 수집 및 이용 목적)
+
+사이트는 회원의 개인정보를 다음의 목적을 위해 수집하고 이용합니다.
+
+1. 서비스 제공 및 운영
+2. 회원 관리 및 서비스 개선
+3. 마케팅 및 광고에 활용
+
+제 2 조 (수집하는 개인정보 항목)
+
+회원가입 시 사이트는 다음의 정보를 수집할 수 있습니다.
+
+1. 필수 항목: 이름, 이메일, 비밀번호, 전화번호, 주소
+
+제 3 조 (개인정보의 보유 및 이용 기간)
+
+회원의 개인정보는 회원 탈퇴 시까지 보유하며, 탈퇴 후에는 즉시 파기합니다. 단, 관련 법령에 의해 보관이 필요한 경우에는 법령에서 정한 기간 동안 보관합니다.
+
+제 4 조 (개인정보 제공 및 공유)
+
+사이트는 회원의 개인정보를 원칙적으로 제3자에게 제공하지 않습니다. 다만, 회원의 동의가 있거나 법령에 따라 요구되는 경우에는 예외로 합니다.
+
+제 5 조 (개인정보의 파기 절차 및 방법)
+
+사이트는 수집된 개인정보의 보유 기간이 경과한 경우, 지체 없이 해당 개인정보를 파기합니다. 전자적 파일 형태로 저장된 개인정보는 복구할 수 없는 방법으로 삭제하며, 종이에 출력된 정보는 분쇄기로 분쇄하거나 소각합니다.
+
+제 6 조 (회원의 권리와 의무)
+
+회원은 언제든지 자신의 개인정보를 조회하거나 수정할 수 있으며, 수집 및 이용에 대한 동의를 철회할 수 있습니다.
+            </textarea>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </footer>
+    </div>
+
+</body>
+</html>

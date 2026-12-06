@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>달려라 맛차! #커뮤니티-목록</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link th:href="@{/css/pagination.css}" rel="stylesheet">
+    <style>
+        .sBtn {
+            color: #F25A38;
+            background-color: white;
+            border: 1px solid #F25A38;
+            font-weight: bold;
+            transition: background-color 0.3s, color 0.3s; /* 부드러운 색상 전환 효과 */
+        }
+
+        .sBtn:hover {
+            background-color: #F25A38;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<div layout:fragment="content" class="content">
+
+    <form th:action="@{'/board/list/' + ${boardDTOList.number}}" method="get" th:object="${boardDTOList}">
+
+        <h5 th:if="${boardSearchDTO.category == '1'}" class="text-center mx-5 mt-5" style="color: #F25A38; font-weight: bold">공지사항</h5>
+        <h5 th:if="${boardSearchDTO.category == '2'}" class="text-center mx-5 mt-5" style="color: #F25A38; font-weight: bold">질문게시판</h5>
+        <h5 th:if="${boardSearchDTO.category == '3'}" class="text-center mx-5 mt-5" style="color: #F25A38; font-weight: bold">정보공유게시판</h5>
+        <h5 th:if="${boardSearchDTO.category == '4'}" class="text-center mx-5 mt-5" style="color: #F25A38; font-weight: bold">자유게시판</h5>
+        <input type="hidden" th:value="${boardSearchDTO.category}" id="category">
+
+        <div class="container px-4 text-center">
+            <div class="row gx-5">
+
+                <!--검색창-->
+                <div class="col mt-3 p-2">
+                    <div class="input-group mb-3" th:object="${boardSearchDTO}">
+                        <select id="searchBy" th:field="*{searchBy}" class="form-select" aria-label="Default select example">
+                            <option value="title">제목</option>
+                            <option value="content">내용</option>
+                            <option value="writer">작성자</option>
+                            <option value="titleContent">제목+내용</option>
+                        </select>
+                        <input type="text" id="searchQuery" th:field="*{searchQuery}" class="form-control" placeholder="검색" aria-label="Search">
+                        <button class="btn btn-primary search" type="button" style="color: white; background-color: #F25A38; border: none">검색</button>
+                    </div>
+                </div>
+                <!--검색창-->
+            </div>
+        </div>
+        <div class="d-grid gap-2 d-md-flex justify-content-md-end" sec:authorize="isAuthenticated()">
+            <th:block th:if="${boardSearchDTO.category == '1'}">
+                <a class="btn sBtn btn-sm" sec:authorize="hasRole('ADMIN')" onclick="location.href='/board/register'">ㅤ작성ㅤ</a>
+            </th:block>
+            <th:block th:unless="${boardSearchDTO.category == '1'}">
+                <a class="btn sBtn btn-sm" onclick="location.href='/board/register'">ㅤ작성ㅤ</a>
+            </th:block>
+        </div>
+
+        <div class="card m-5 mx-5 rounded-0 border border-end-0 border-start-0 border-bottom-0">
+            <table class="table">
+                <thead>
+                <tr>
+                    <th scope="col">글번호</th>
+                    <th scope="col">제목</th>
+                    <th scope="col">작성자</th>
+                    <th scope="col">작성일</th>
+                    <th scope="col">조회</th>
+                </tr>
+                </thead>
+                <tbody>
+
+                <th:block th:if="${boardSearchDTO.category != '1'}" th:each="notice: ${noticeList}">
+                    <tr class="table-secondary" th:data-num="${notice.bno}">
+                        <th scope="row"><span class="badge text-bg-danger">공지</span></th>
+                        <td>[[${notice.title}]]</td>
+                        <td>[[${notice.writer}]]</td>
+                        <td>[[${#temporals.format(notice.regDate, 'yyyy/MM/dd HH:mm')}]]</td>
+                        <td>[[${notice.viewCount}]]</td>
+                    </tr>
+                </th:block>
+
+
+                <th:block th:if="${#lists.size(boardDTOList.content) == 0}">
+                    <tr class="text-center h3">
+                        <td colspan="5" class="text-center h3">
+                            등록된 게시글이 없습니다.
+                        </td>
+                    </tr>
+                </th:block>
+
+                <th:block  th:each="dto: ${boardDTOList}" th:unless="${#lists.size(boardDTOList.content) == 0}">
+                    <tr class="community" th:data-num="${dto.bno}" >
+                        <th scope="row">[[${dto.bno}]]</th>
+                        <td>[[${dto.title}]]</td>
+                        <td>[[${dto.writer}]]</td>
+                        <td>[[${#temporals.format(dto.regDate, 'yyyy/MM/dd HH:mm')}]]</td>
+                        <td>[[${dto.viewCount}]]</td>
+                    </tr>
+                </th:block>
+                </tbody>
+            </table>
+
+            <!--페이징처리-->
+            <nav class="mt-3" aria-label="Page navigation example nav mt-3"
+                 th:with="start=${(boardDTOList.number/maxPage) * maxPage + 1}, end=${(boardDTOList.totalPages == 0) ? 1 : (start + (maxPage -1) < boardDTOList.totalPages ? start + (maxPage - 1) : boardDTOList.totalPages)}"
+                 th:unless="${#lists.size(boardDTOList.getContent()) == 0}">
+                <ul class="pagination justify-content-center">
+<!--                    <button type="button" class="btn btn-outline-secondary page-item page-link me-3"-->
+<!--                            th:onclick="'javascript:page(0)'">처음</button>-->
+
+<!--                    <button type="button" th:classappend="${boardDTOList.first} ? 'disabled' : ''-->
+<!--                        "class="btn btn-outline-secondary page-item page-link me-3"-->
+<!--                            th:onclick="'javascript:page(' + ${boardDTOList.number - 1} + ')'"><i class="fa-solid fa-chevron-left"></i></button>-->
+                    <li class="page-item previous" th:classappend="${boardDTOList.first} ? 'disabled' : ''" aria-controls="dataTables-example" tabindex="0" id="dataTables-example_previous">
+                        <a class="page-link" th:onclick="'javascript:page(' + ${boardDTOList.number - 1} + ')'"><i class="fa-solid fa-chevron-left"></i></a>
+                    </li>
+                    <li class="page-item" th:each="page: ${#numbers.sequence(start, end)}" th:classappend="${boardDTOList.number eq page -1} ? 'active' : ''">
+                        <a class="page-link" th:onclick="'javascript:page(' + ${page -1} +')'">[[${page}]]</a>
+                    </li>
+                    <li class="page-item next" th:classappend="${boardDTOList.last} ? 'disabled' : ''" aria-controls="dataTables-example" tabindex="0" id="dataTables-example_next">
+                        <a class="page-link" th:onclick="'javascript:page(' + ${boardDTOList.number + 1} + ')'"><i class="fa-solid fa-chevron-right"></i></a>
+                    </li>
+<!--                    <button type="button" class="btn btn-outline-secondary page-item page-link mx-3"-->
+<!--                            th:classappend="${boardDTOList.last} ? 'disabled' : ''"-->
+<!--                            th:onclick="'javascript:page(' + ${boardDTOList.number + 1} + ')'"><i class="fa-solid fa-chevron-right"></i></button>-->
+
+<!--                    <button type="button" class="btn btn-outline-secondary page-item page-link"-->
+<!--                            th:onclick="'javascript:page(' + ${end -1} + ')'">끝</button>-->
+                </ul>
+            </nav>
+            <!--페이징처리-->
+
+        </div>
+    </form>
+
+</div>
+
+<script layout:fragment="script" th:inline="javascript">
+
+    function page(page) {
+        let searchBy = $("#searchBy").val();
+        let searchQuery = $("#searchQuery").val();
+        let category = $("#category").val();
+
+        location.href="/board/list/" + page +
+            "?category=" + category +
+            "&searchBy=" + searchBy +
+            "&searchQuery=" + searchQuery;
+    }
+
+
+    $(document).ready(function () {
+
+        const result = [[${result}]]
+
+        if (result) {
+            alert(result)
+        }
+
+        $(".search").on("click", function (e) {
+            e.preventDefault();
+            page(0);
+        })
+
+        //상단 공지
+        $(".table-secondary").on("click", function (){
+            let val = $(this).data("num")
+
+            $.ajax({
+                url: "/board/click",
+                data: {bno : val},
+                type: "post",
+                success : function (data) {
+                    location.href = "/board/read/" + val
+                }
+            })
+        })
+
+        $(".table-secondary").on("mouseover", function (){
+            $(this).children().css("background-color","#F25A38");
+            $(this).children().css("color","white");
+
+        })
+        $(".table-secondary").on("mouseout", function (){
+            $(this).children().css("background-color","#e2e3e5");
+            $(this).children().css("color","black");
+
+        })
+
+        //게시글
+        $(".community").on("click", function (){
+            let val = $(this).data("num")
+
+            $.ajax({
+                url: "/board/click",
+                data: {bno : val},
+                type: "post",
+                success : function (data) {
+                    location.href = "/board/read/" + val
+                }
+            })
+
+        })
+
+        $(".community").on("mouseover", function (){
+            $(this).children().css("background-color","#F25A38");
+            $(this).children().css("color","white");
+
+        })
+        $(".community").on("mouseout", function (){
+            $(this).children().css("background-color","white");
+            $(this).children().css("color","black");
+        })
+
+
+
+    })
+
+</script>
+
+</body>
+</html>

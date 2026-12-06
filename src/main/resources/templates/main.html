@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout.html}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>달려라 맛차!</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <style>
+        .mt-n1 {
+            margin-top: -4rem !important;
+        }
+    </style>
+
+</head>
+<body>
+
+<div layout:fragment="content">
+    <div>
+        <div class="row row-cols-1 row-cols-md-1 g-4 m-3">
+            <img src="/img/main.jpg" width="100%" class="rounded img-fluid " alt="...">
+        </div>
+        <!--배너-->
+
+        <!--푸드트럭-->
+        <h3 class="text-center mt-5 fw-bold" style="color:#F25A38;">푸드트럭 홍보</h3>
+        <h4 class="text-center blank1">등록된 푸드트럭 홍보글이 없습니다.</h4>
+        <p class="text-end me-5 morePromotion" style="color:#F25A38;"><a class="dropdown-item" href="/promotion/list">더보기</a></p>
+        <div class="row row-cols-1 row-cols-md-4 g-4 mx-3">
+            <div class="col-md-12 ">
+                <div class="row row-cols-1 row-cols-md-4 promotionList">
+
+                </div>
+            </div>
+            <div class="col-md-6 pagination1 text-end mt-n1"></div>
+            <div class="col-md-6 pagination2 mt-n1"></div>
+        </div>
+        <!--푸드트럭-->
+
+        <!--행사-->
+        <div class="col">
+            <div>
+                <h3 class="text-center mt-5 fw-bold" style="color:#F25A38;">행사 홍보</h3>
+                <h4 class="text-center blank2">등록된 행사 홍보글이 없습니다.</h4>
+                <p class="text-end me-5 moreFestival" style="color:#F25A38;"><a class="nav-link active" aria-current="page" href="/festival/list">더보기</a></p>
+                <div class="row row-cols-1 row-cols-md-4 g-4 mx-3">
+                    <div class="col-md-12 ">
+                        <div class="row row-cols-1 row-cols-md-4 festivalList">
+
+                        </div>
+                    </div>
+                    <div class="col-md-6 pagination3 text-end mt-n1"></div>
+                    <div class="col-md-6 pagination4 mt-n1"></div>
+                </div>
+            </div>
+        </div>
+        <!--행사-->
+
+        <!--지도 API-->
+        <div class="row row-cols-1 row-cols-md-1 g-4 m-3">
+            <div class="col">
+                <h3 class="text-center mb-5 fw-bold" style="color:#F25A38;">전국 푸드트럭 허가 구역 살펴보기</h3>
+                <div id="map" style="width:auto;height:400px;"></div>
+                <script type="text/javascript" th:src="@{https://dapi.kakao.com/v2/maps/sdk.js(appkey=${mapKey},libraries='clusterer')}"></script>
+                <script th:inline="javascript">
+                    const publicDataKey = /*[[${publicDataKey}]]*/ "";
+                    let mapContainer = document.getElementById('map'), // 지도를 표시할 div
+                        mapOption = {
+                            center: new kakao.maps.LatLng(37.537187, 127.005476), // 지도의 중심좌표
+                            level: 10 // 지도의 확대 레벨
+                        };
+
+                    //지도를 표시할 div와 지도 옵션으로 지도 생성
+                    let map = new kakao.maps.Map(mapContainer, mapOption);
+
+                    // HTML5의 geolocation으로 사용할 수 있는지 확인합니다
+                    if (navigator.geolocation) {
+
+                        // GeoLocation을 이용해서 접속 위치를 얻어옵니다
+                        navigator.geolocation.getCurrentPosition(function(position) {
+
+                            var lat = position.coords.latitude, // 위도
+                                lon = position.coords.longitude; // 경도
+
+                            var locPosition = new kakao.maps.LatLng(lat, lon) // 마커가 표시될 위치를 geolocation으로 얻어온 좌표로 생성
+
+                            // 지도 중심좌표를 접속위치로 변경합니다
+                            map.setCenter(locPosition);
+
+                        });
+
+                    } else { // HTML5의 GeoLocation을 사용할 수 없을때 마커 표시 위치와 인포윈도우 내용을 설정합니다
+
+                        var locPosition = new kakao.maps.LatLng(33.450701, 126.570667)// 기본 좌표
+
+                        // 지도 중심좌표를 접속위치로 변경합니다
+                        map.setCenter(locPosition);
+
+                    }
+
+                    //마커 클러스터러를 생성
+                    let clusterer = new kakao.maps.MarkerClusterer({
+                        map: map, //마커들을 클러스터로 관리하고 표시할 지도 객체
+                        averageCenter: true, //클러스터에 포함된 마커들의 평균 위치를 마커 위치로 설정
+                        minLevel: 10, //클러스터 할 최소 지도 레벨
+                        styles: [{ minWidth: '30px',
+                            height: '30px',
+                            padding: '0px 6px',
+                            color: 'white',
+                            fontSize: '15px',
+                            lineHeight: '26px',
+                            textAlign: 'center',
+                            border: '2px solid #F25A38',
+                            borderRadius: '30px',
+                            backgroundColor: '#F25A38',
+                            whiteSpace: 'nowrap',
+                            position: 'relative',
+                            zIndex: '2'}]
+                    })
+
+                    //서버에서 데이터 가져오기 (공공데이터 API)
+                    const url = 'https://api.data.go.kr/openapi/tn_pubr_public_food_truck_permit_area_api?serviceKey=' + encodeURIComponent(publicDataKey) + '&pageNo=1&numOfRows=400&type=json'
+
+                    fetch(url)
+                        .then(result => result.json()) //json 파일을 객체로 변환
+                        .then(json => {
+                            console.log(json)
+                            const data = json.response.body.items; //객체에서 실제 내용만 data로 저장
+                            console.log(data);
+
+                            let markers = [];
+
+                            //마커들을 모아놓을 변수
+
+                            for (let i = 0; i < data.length; i++) {
+
+                                let miso = "";
+                                let miso1 = "";
+                                let miso2 = "";
+                                let miso3 = "";
+
+                                miso = data[i].prmisnZoneNm;
+                                miso1 = '<br>';
+                                miso2 = '도로명 : ' + data[i].rdnmadr + '<br> 지번 : ' + data[i].lnmadr;
+                                miso3 = data[i].phoneNumber;
+
+                                let iwContent = '<div class="dynamic-height" style="width: 300px; padding:5px;">' +
+                                        miso+miso1+miso2+miso1+miso3 +
+                                        '</div>', // 인포윈도우에 표출될 내용으로 HTML 문자열이나 document element가 가능합니다
+                                    iwPosition =
+                                        new kakao.maps.LatLng(data[i].latitude, data[i].longitude) //인포윈도우 표시 위치
+
+                                let imageSrc = '/img/free-icon-map-pin-12184294-Cap Cool-Flaticon.png', // 마커이미지의 주소입니다
+                                    imageSize = new kakao.maps.Size(35, 35), // 마커이미지의 크기입니다
+                                    imageOption = {offset: new kakao.maps.Point(27, 69)}; // 마커이미지의 옵션입니다. 마커의 좌표와 일치시킬 이미지 안에서의 좌표를 설정합니다.
+
+                                // 마커의 이미지정보를 가지고 있는 마커이미지를 생성합니다
+                                var markerImage = new kakao.maps.MarkerImage(imageSrc, imageSize, iwPosition),
+                                    markerPosition = new kakao.maps.LatLng(37.54699, 127.09598); // 마커가 표시될 위치입니다
+
+                                //마커를 생성
+                                let marker = new kakao.maps.Marker({
+                                    map: map,
+                                    position: iwPosition,
+                                    image: markerImage
+                                })
+
+                                markers.push(marker); //마커를 배열에 추가
+
+
+                                var infowindow = new kakao.maps.InfoWindow({
+                                    position: iwPosition,
+                                    content : iwContent
+                                    //인포윈도우에 표출될 내용으로 HTML 문자열이나 document element 가능
+                                })
+
+                                //마커에 이벤트 등록
+                                //이벤트 리스너로는 클로저를 만들어 등록
+                                //클로저를 만들어 주지 않으면 마지막 마커에만 이벤트 등록됨
+
+                                //마커에 마우스오버하면 makOverListener() 실행
+                                kakao.maps.event.addListener(marker, 'mouseover', makeOverListener(map, marker, infowindow));
+                                //마커에서 마우스아웃하면 makeOutListener() 실행
+                                kakao.maps.event.addListener(marker, 'mouseout', makeOutListener(infowindow));
+
+                                //인포윈도우를 표시하는 클로저를 생성하는 함수
+                                function makeOverListener(map, marker, infowindow) {
+                                    return function () {
+                                        infowindow.open(map, marker);
+
+                                        const dynamicHeightDiv = infowindow.getContent().querySelector('.dynamic-height');
+                                        dynamicHeightDiv.style.height = 'auto';
+                                        dynamicHeightDiv.style.height = dynamicHeightDiv.scrollHeight + 'px';
+                                    }
+                                }
+
+                                //인포윈도우를 닫는 클로저를 만드는 함수
+                                function makeOutListener(infowindow) {
+                                    return function () {
+                                        infowindow.close();
+                                    }
+                                }
+
+                            };
+
+                            clusterer.addMarkers(markers);
+
+                        })
+                </script>
+                <a href="https://www.flaticon.com/kr/free-icons/-" style="color: #dee2e6; text-decoration-line: none;" title="핀 포인트 아이콘"><p class="text-end">핀 포인트 아이콘 제작자: Cap Cool - Flaticon</p></a>
+                <!-- <button type="button" class="apiTestBtn">test</button>-->
+            </div>
+        </div>
+        <!--지도 API-->
+
+    </div>
+</div>
+
+<script layout:fragment="script" th:inline="javascript">
+
+    const result = [[${result}]]
+    if (result){
+        alert(result)
+    }
+
+    function page(page){
+        location.href = "/" + page;
+    }
+
+    function incrementViewCount(pno) {
+        $.ajax({
+            url: '/promotion/incrementViewCount', // 서버의 URL
+            type: 'POST', // HTTP 메소드
+            contentType: 'application/json', // 전송할 데이터 형식
+            data: JSON.stringify({ pno: pno }), // 전송할 데이터
+            success: function() {
+                // 요청이 성공하면 상세 페이지로 리다이렉트
+                window.location.href = `/promotion/read?pno=${pno}`;
+            },
+            error: function(xhr, status, error) {
+                console.error('Error:', error);
+            }
+        });
+    }
+
+    $(document).ready(function () {
+        let str = ""; //푸드트럭 1
+        let str2 = ""; //푸드트럭 2
+        let str3 = ""; //푸드트럭 3
+        let str4 = ""; //행사
+        let str5 = ""; //행사 2
+        let str6 = ""; //행사 3
+
+        let thispage = 1; //처음 진입시 페이지
+
+        let promotionList = $(".promotionList") //푸드트럭 리스트
+        let festivalList = $(".festivalList") //행사 리스트1
+        let festivalList2 = $(".festivalList2") //행사 리스트2
+        let pagination1 = $(".pagination1"); //이전 버튼
+        let pagination2 = $(".pagination2"); //다음 버튼
+        let pagination3 = $(".pagination3"); //이전 버튼
+        let pagination4 = $(".pagination4"); //다음 버튼
+
+        let showMainPromotion = function (page) {
+            str = "";
+            str2 = "";
+            str3 = "";
+
+            if (page == null || page == "" || page.length == 0){
+                page = 1;
+            }
+
+            $.ajax({
+                url : "/mainPromotion/" + page,
+                type : "get",
+                dataType : "json",
+                success : function (data) {
+                    console.log(data)
+                    thispage = data.page;
+
+                    if (data == null || data.dtolist == null || data.dtolist.length == 0) {
+                        $(".morePromotion").html("")
+                        return null;
+                    } else {
+                        $(".blank1").html("")
+
+                        for (let i = 0; i < data.dtolist.length; i++){
+
+                            if (data.dtolist[i] != null && data.dtolist[i].imageDTOList != null && data.dtolist[i].imageDTOList.length > 0 && data.dtolist[i].imageDTOList[0].imageUrl != null) {
+                                str += `<div class="col">
+                                        <a class="increment-view-btn" href="/promotion/read?pno=${data.dtolist[i].pno}" data-pno=${data.dtolist[i].pno} style="text-decoration: none">
+                                            <div class="card  text-center border-0">
+                                                <div class="ratio ratio-1x1">
+                                                    <img src="/images/${data.dtolist[i].imageDTOList[0].imageUrl}/s_${data.dtolist[i].imageDTOList[0].imageName}" class="card-img-top"
+                                                     onerror="this.onerror=null; this.src='/img/달려라맛차임시이미지.png'" alt="">
+                                                </div>
+                                                <div class="card-body text-truncate">
+                                                    <h5 class="card-title">${data.dtolist[i].truckName}</h5>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>`
+                            } else {
+                                str += `<div class="col">
+                                        <a class="increment-view-btn" href="/promotion/read?pno=${data.dtolist[i].pno}" data-pno=${data.dtolist[i].pno} style="text-decoration: none">
+                                            <div class="card  text-center border-0">
+                                                <div class="ratio ratio-1x1">
+                                                    <img src="/img/달려라맛차임시이미지.png" class="card-img-top" alt="">
+                                                </div>
+                                                <div class="card-body text-truncate">
+                                                    <h5 class="card-title">${data.dtolist[i].truckName}</h5>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>`
+                            }
+
+                        }
+                    }
+
+                    if (data.end > 3){
+                        str2 += `<a class="page-link" href="#"  data-num="${data.page - 1 <= 0 ? 3 : data.page - 1}">
+                                    <i class="fa-solid fa-chevron-left fa-2x m-5 p-2"></i>
+                                </a>`
+                        str3 += `<a class="page-link" href="#" data-num="${data.page + 1 > 3 ? 1 : data.page + 1}">
+                                        <i class="fa-solid fa-chevron-right fa-2x m-5 p-2"></i>
+                                    </a>`
+                    } else {
+                        str2 += `<a class="page-link" href="#"  data-num="${data.page - 1 <= 0 ? data.end : data.page - 1}">
+                                    <i class="fa-solid fa-chevron-left fa-2x m-5 p-2"></i>
+                                </a>`
+                        str3 += `<a class="page-link" href="#" data-num="${data.page + 1 > data.end ? 1 : data.page + 1}">
+                                        <i class="fa-solid fa-chevron-right fa-2x m-5 p-2"></i>
+                                    </a>`
+                    }
+
+                    pagination1.html(str2);
+                    pagination2.html(str3);
+                    promotionList.html(str);
+                },
+                error : function (result, error){
+                    alert("에러 발생 : " + result.responseText)
+                    alert("에러 발생 : " + error.responseText)
+                }
+            })
+
+        }
+
+        pagination1.on("click", "a", function (e) {
+            e.preventDefault();
+            let dataNum = $(this).data("num");
+            showMainPromotion(dataNum);
+        })
+        pagination2.on("click", "a", function (e) {
+            e.preventDefault();
+            let dataNum = $(this).data("num");
+            showMainPromotion(dataNum);
+        })
+
+
+        // 클릭 시 조회수 증가 및 페이지 이동
+        promotionList.on('click','.increment-view-btn', function(e) {
+            e.preventDefault(); // 기본 링크 동작 방지
+            var pno = $(this).data('pno'); // data-pno 값을 가져옴
+            console.log(pno)
+            incrementViewCount(pno);
+        });
+
+        let showMainFestival = function (page) {
+            str4 = "";
+            str5 = "";
+            str6 = "";
+
+            if (page == null || page == "" || page.length == 0){
+                page = 1;
+            }
+
+            $.ajax({
+                url : "/mainFestival/" + page,
+                type : "get",
+                dataType : "json",
+                success : function (data) {
+                    console.log(data)
+                    thispage = data.page;
+
+                    if (data == null || data.dtolist == null || data.dtolist.length == 0) {
+                        $(".moreFestival").html("")
+                        return null;
+                    } else {
+                        $(".blank2").html("")
+
+                        for (let i = 0; i < data.dtolist.length; i++){
+
+                            if (data.dtolist[i] != null && data.dtolist[i].imageDTOList != null && data.dtolist[i].imageDTOList.length > 0 && data.dtolist[i].imageDTOList[0].imageUrl != null) {
+                                str4 += `<div class="col">
+                                        <a class="increment-view-btn" href="/festival/read/${data.dtolist[i].fno}" data-fno=${data.dtolist[i].fno} style="text-decoration: none">
+                                            <div class="card  text-center border-0">
+                                                <div class="ratio ratio-1x1">
+                                                    <img src="/images/${data.dtolist[i].imageDTOList[0].imageUrl}s_${data.dtolist[i].imageDTOList[0].imageName}" class="card-img-top"
+                                                     onerror="this.onerror=null; this.src='/img/달려라맛차임시이미지.png'" alt="">
+                                                </div>
+                                                <div class="card-body text-truncate">
+                                                    <h5 class="card-title">${data.dtolist[i].title}</h5>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>`
+                            } else {
+                                str4 += `<div class="col">
+                                        <a class="increment-view-btn" href="/festival/read/${data.dtolist[i].fno}" data-fno=${data.dtolist[i].fno} style="text-decoration: none">
+                                            <div class="card  text-center border-0">
+                                                <div class="ratio ratio-1x1">
+                                                    <img src="/img/달려라맛차임시이미지.png" class="card-img-top" alt="">
+                                                </div>
+                                                <div class="card-body text-truncate">
+                                                    <h5 class="card-title">${data.dtolist[i].title}</h5>
+                                                </div>
+                                            </div>
+                                        </a>
+                                    </div>`
+                            }
+
+                        }
+                    }
+
+
+                    if (data.end > 3){
+                        str5 += `<a class="page-link" href="#"  data-num="${data.page - 1 <= 0 ? 3 : data.page - 1}">
+                                    <i class="fa-solid fa-chevron-left fa-2x m-5 p-2"></i>
+                                </a>`
+                        str6 += `<a class="page-link" href="#" data-num="${data.page + 1 > 3 ? 1 : data.page + 1}">
+                                    <i class="fa-solid fa-chevron-right fa-2x m-5 p-2"></i>
+                                </a>`
+                    } else {
+                        str5 += `<a class="page-link" href="#"  data-num="${data.page - 1 <= 0 ? data.end : data.page - 1}">
+                                    <i class="fa-solid fa-chevron-left fa-2x m-5 p-2"></i>
+                                </a>`
+                        str6 += `<a class="page-link" href="#" data-num="${data.page + 1 > data.end ? 1 : data.page + 1}">
+                                    <i class="fa-solid fa-chevron-right fa-2x m-5 p-2"></i>
+                                </a>`
+                    }
+
+                    pagination3.html(str5);
+                    pagination4.html(str6);
+                    festivalList.html(str4);
+
+                },
+                error : function (result, error){
+                    alert("에러 발생 : " + result.responseText)
+                    alert("에러 발생 : " + error.responseText)
+                }
+            })
+
+        }
+
+        pagination3.on("click", "a", function (e) {
+            e.preventDefault();
+            let dataNum = $(this).data("num");
+            showMainFestival(dataNum);
+        })
+        pagination4.on("click", "a", function (e) {
+            e.preventDefault();
+            let dataNum = $(this).data("num");
+            showMainFestival(dataNum);
+        })
+
+        //조회수 증가
+        festivalList.on("click", ".increment-view-btn", function (){
+            let val = $(this).data("fno")
+
+            $.ajax({
+                url: "/festival/click",
+                data: {fno : val},
+                type: "post",
+                success : function (data) {
+                    location.href = "/festival/read/" + val
+                }
+            })
+        })
+
+        showMainPromotion(1);
+        showMainFestival(1);
+
+        //공공데이터 API 접속 확인용
+        // $(".apiTestBtn").on("click", function () {
+        //     $.ajax({
+        //         url : myurl,
+        //         type : 'GET'
+        //     })
+        //         .done(function(r) {
+        //             console.log(r);
+        //             alert('성공');
+        //         }).fail(function(r) {
+        //         alert('실패');
+        //     });
+        // })
+
+
+
+    })
+
+
+</script>
+
+
+
+
+
+</body>
+</html>

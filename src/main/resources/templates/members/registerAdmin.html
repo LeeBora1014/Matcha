@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout}">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>달려라 맛차! #회원-가입(관리자)</title>
+    <th:block layout:fragment="css">
+        <!--css-->
+        <style>
+            .fieldError {
+                color: #F25A38;
+            }
+        </style>
+    </th:block>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" crossorigin="anonymous">
+</head>
+<body>
+
+<div layout:fragment="content" class="content">
+    <h5 class="text-center" style="color: #F25A38; font-weight: bold">회원가입 (관리자)</h5>
+    <br>
+    <br>
+    <form action="/members/registerAdmin" method="post" th:object="${memberUserDTO}">
+        <div class="mb-3" style="margin-left: 400px; margin-right: 400px; border: 1px solid lightgray; border-radius: 10px; padding: 10px; height: 100%; display: flex">
+            <input type="email" class="form-control" th:field="*{email}" placeholder="이메일" style="border:none">
+            <button type="button" class="btn btn-sm" id="sendVerificationCode" style="font-size: xx-small; width: 70px; background-color: #F25A38; color: white" th:text="'인증 발송'"></button>
+        </div>
+        <p style="margin-left: 400px; margin-right: 400px;" th:if="${#fields.hasErrors('email')}" th:errors="*{email}" class="fieldError"></p>
+        <div class="mb-3" id="verificationSection" style="display: flex; margin-left: 400px; margin-right: 400px; border: 1px solid lightgray; border-radius: 10px; padding: 10px">
+            <input type="text" class="form-control" id="verificationCodeInput" placeholder="인증 번호 입력" style="border:none">
+            <button type="button" class="btn btn-sm" id="verifyCode" style="font-size: xx-small; width: 70px; background-color: #F25A38; color: white" th:text="'확인'"></button>
+            <p id="verificationStatus" style="color: #F25A38; display: none; font-size: small; width: 70px; text-align: center">인증 완료</p>
+        </div>
+        <script>
+            $("#verificationSection").hide()
+        </script>
+        <div class="mb-3" style="margin-left: 400px; margin-right: 400px; border: 1px solid lightgray; border-radius: 10px; padding: 10px">
+            <input type="password" th:field="*{password}" class="form-control"  placeholder="비밀번호" style="border:none">
+            <input type="password" th:field="*{password2}" class="form-control"  placeholder="비밀번호 확인" style="border:none">
+        </div>
+        <p style="margin-left: 400px; margin-right: 400px;" th:if="${#fields.hasErrors('password')}" th:errors="*{password}" class="fieldError"></p>
+        <p style="margin-left: 400px; margin-right: 400px;" th:if="${#fields.hasErrors('password2')}" th:errors="*{password2}" class="fieldError"></p>
+        <div class="mb-3" style="margin-left: 400px; margin-right: 400px; border: 1px solid lightgray; border-radius: 10px; padding: 10px">
+            <input type="text" th:field="*{name}" class="form-control" placeholder="이름" style="border: none">
+        </div>
+        <p style="margin-left: 400px; margin-right: 400px;" th:if="${#fields.hasErrors('name')}" th:errors="*{name}" class="fieldError"></p>
+        <div class="mb-3" style="margin-left: 400px; margin-right: 400px; border: 1px solid lightgray; border-radius: 10px; padding: 10px">
+            <input type="tel" th:field="*{phoneNumber}" class="form-control phoneNumber" placeholder="휴대전화번호" style="border: none">
+        </div>
+        <p style="margin-left: 400px; margin-right: 400px;" th:if="${#fields.hasErrors('phoneNumber')}" th:errors="*{phoneNumber}" class="fieldError"></p>
+        <div class="mb-3" style="margin-left: 400px; margin-right: 400px; border: 1px solid lightgray; border-radius: 10px; padding: 10px">
+            <input type="text" th:field="*{nickName}" class="form-control" placeholder="닉네임" style="border: none">
+        </div>
+        <p style="margin-left: 400px; margin-right: 400px;" th:if="${#fields.hasErrors('nickName')}" th:errors="*{nickName}" class="fieldError"></p>
+        <input type="hidden" name="address" value="주소">
+        <input type="hidden" name="address2" value="없음">
+        <input type="hidden" name="role" value="ADMIN">
+        <br>
+        <div style="text-align: center">
+            <button type="submit" class="btn btn-sm regBtn">가입하기</button>
+        </div>
+        <style>
+            .regBtn {
+                color: #F25A38;
+                background-color: white;
+                border: 1px solid #F25A38;
+                font-weight: bold;
+                transition: background-color 0.3s, color 0.3s; /* 부드러운 색상 전환 효과 */
+            }
+
+            .regBtn:hover {
+                background-color: #F25A38;
+                color: white;
+            }
+        </style>
+    </form>
+    <div class="modal fade" id="exampleModal" tabindex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h1 class="modal-title fs-5" style="color: #F25A38" id="exampleModalLabel">안내</h1>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body text-center">
+                    ...
+                </div>
+                <div class="modal-footer">
+                    <button type="button" style=" background-color: #F25A38; border: none; color: white;" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script layout:fragment="script" th:inline="javascript">
+    $(document).ready(function () {
+
+        $('#sendVerificationCode').on('click', function () {
+            const email = $('input[name="email"]').val();
+            if (!email) {
+                $(".modal-body").text("이메일을 입력해 주세요")
+                modal.modal("show");
+                return;
+            }
+
+            $.ajax({
+                url: '/members/sendVerificationCode',
+                type: 'POST',
+                data: { email: email },
+                success: function (data) {
+                    message(data);
+                    $('#verificationSection').show();
+                },
+                error: function () {
+                    $(".modal-body").text("인증번호 발송에 실패했습니다. 다시 시도해 주세요.")
+                    modal.modal("show");
+                }
+            });
+        });
+
+        $('#verifyCode').on('click', function () {
+            const code = $('#verificationCodeInput').val();
+
+            $.ajax({
+                url: '/members/verifyCode',
+                type: 'POST',
+                data: { code: code },
+                success: function (response) {
+                    if (response === 'verified') {
+                        $('#verificationStatus').show();
+                        $('#verifyCode').hide();
+                    } else {
+                        $(".modal-body").text("인증번호가 일치하지 않습니다.")
+                        modal.modal("show");
+                    }
+                },
+                error: function () {
+                    $(".modal-body").text("확인 도중 오류가 발생했습니다")
+                    modal.modal("show");
+                }
+            });
+        });
+
+        $(".phoneNumber").on("change", function () {
+            let tel1 = $(this).val()
+            tel1 = tel1.replace(/[^0-9]/g, '') // 숫자를 제외한 모든 문자 제거
+            tel1 = tel1.replace(/^(\d{2,3})(\d{3,4})(\d{4})$/, `$1-$2-$3`);
+
+            if ( /^[0-9]{2,3}-[0-9]{3,4}-[0-9]{4}$/.test( tel1 ) ) {
+
+                $(this).val(tel1)
+            } else {
+                alert("전화번호를 확인해주세요")
+
+            }
+        })
+
+        let modal = $(".modal")
+
+        var errorMessage = [[${errorMessage}]];
+        function message(errorMessage) {
+            if (errorMessage != null) {
+                $(".modal-body").text(errorMessage)
+                modal.modal("show");
+            }
+        }
+        message(errorMessage);
+
+        var errorMsg = [[${errorMsg}]];
+        if (errorMsg != null) {
+            $(".modal-body").text(errorMsg)
+            modal.modal("show");
+        }
+
+    });
+</script>
+
+
+</body>
+</html>

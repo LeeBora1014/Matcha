@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Title</title>
+</head>
+<body>
+<div th:fragment="header" class="header">
+    <nav class="navbar navbar-expand-lg bg-body-tertiary" style="background-color: white">
+        <div class="container-fluid" style="background-image: url('/img/header.jpg')">
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNavDropdown" aria-controls="navbarNavDropdown" aria-expanded="false" aria-label="Toggle navigation">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse " id="navbarNavDropdown">
+                <div class="">
+                    <a class="navbar-brand fw-bold col-2" href="/">
+                        <img src="/img/로고 수정본.png" style="width: 190px; height: 180px; padding-left: 10px">
+                    </a>
+                </div>
+                <div class="col">
+                    <ul class="navbar-nav me-auto mb-2 mb-lg-0">
+                        <li class="nav-item dropdown col-4 text-center">
+                            <a class="nav-link dropdown-toggle" href="/promotion/list?category=1" role="button" data-bs-toggle="dropdown" aria-expanded="false"  style="color: #F25A38; font-family: 'DNFBitBitv2', sans-serif; font-size: xx-large">
+                                트럭 홍보
+                            </a>
+                            <ul class="dropdown-menu text-center" style="left: 50%; transform: translateX(-50%); border: 1px solid #F25A38; font-family: 'Pretendard-Regular'">
+                                <li><a class="dropdown-item" href="/promotion/list">전체</a></li>
+                                <li><a class="dropdown-item" href="/promotion/list?category=1">한식</a></li>
+                                <li><a class="dropdown-item" href="/promotion/list?category=2">중식</a></li>
+                                <li><a class="dropdown-item" href="/promotion/list?category=3">일식</a></li>
+                                <li><a class="dropdown-item" href="/promotion/list?category=4">양식</a></li>
+                                <li><a class="dropdown-item" href="/promotion/list?category=5">카페&간식</a></li>
+                            </ul>
+                        </li>
+                        <li class="nav-item col-4 text-center">
+                            <a class="nav-link active" aria-current="page" href="/festival/list" style="color: #F25A38; font-family: 'DNFBitBitv2', sans-serif; font-size: xx-large">행사 안내</a>
+                        </li>
+                        <li class="nav-item dropdown col-4 text-center">
+                            <a class="nav-link dropdown-toggle" href="/board/list?category=4" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: #F25A38; font-family: 'DNFBitBitv2', sans-serif; font-size: xx-large">
+                                커뮤니티
+                            </a>
+                            <ul class="dropdown-menu text-center" style="left: 50%; transform: translateX(-50%); border: 1px solid #F25A38; font-family: 'Pretendard-Regular'">
+                                <li><a class="dropdown-item" href="/board/list?category=1">공지</a></li>
+                                <li><a class="dropdown-item" href="/board/list?category=2">질문</a></li>
+                                <li><a class="dropdown-item" href="/board/list?category=3">정보공유</a></li>
+                                <li><a class="dropdown-item" href="/board/list?category=4">자유</a></li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+                <div class=" align-self-end" style="padding-bottom: 20px">
+                    <ul class="navbar-nav me-auto  justify-content-end " style="font-family: 'PTBandocheB', sans-serif; font-size: small; height: 100%">
+                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <span class="nav-link active" style="color: white; background-color: #F25A38; border-radius: 10px" th:text="${session.nickName}+ '(' + ${session.role} + ')'"></span>
+                        </li>
+                        <li class="nav-item" sec:authorize="isAnonymous()">
+                            <a class="nav-link " href="/login/login" style="color: black;">로그인</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="isAnonymous()">
+                            <a class="nav-link " href="/members/terms" style="color: black;">회원가입</a>
+                        </li>
+                        <li class="nav-item" sec:authorize="isAuthenticated()">
+                            <a class="nav-link " href="/login/logout" style="color: black;">로그아웃</a>
+                        </li>
+                        <li class="nav-item dropdown" sec:authorize="isAuthenticated()">
+                            <a class="nav-link dropdown-toggle" href="/members/read" role="button" data-bs-toggle="dropdown" aria-expanded="false" style="color: black;">
+                                마이페이지
+                            </a>
+                            <ul class="dropdown-menu" style="left: 50%; transform: translateX(-50%); font-size: small; border: 1px solid #F25A38">
+                                <li><a class="dropdown-item" href="/members/read" style="color: black;">내 정보</a></li>
+                                <li sec:authorize="hasAnyRole('USER')">
+                                    <a class="dropdown-item" href="/reserve/listOf" style="color: black;">예약 현황</a>
+                                </li>
+                                <li sec:authorize="hasAnyRole('MANAGER')">
+                                    <a class="dropdown-item" href="/reserve/listOf" style="color: black;">예약 현황</a>
+                                </li>
+                                <li sec:authorize="hasAnyRole('OWNER')">
+                                    <a class="dropdown-item" href="/reserve/reserveList" style="color: black;">예약 현황</a>
+                                </li>
+                                <li sec:authorize="hasAnyRole('ADMIN')">
+                                    <a class="dropdown-item" href="/members/list" style="color: black;">회원 목록(관리자)</a>
+                                </li>
+                                <li sec:authorize="hasAnyRole('ADMIN')">
+                                    <a class="dropdown-item" href="/reserve/list">예약 목록(관리자)</a>
+                                </li>
+                            </ul>
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </div>
+    </nav>
+</div>
+
+</body>
+</html>

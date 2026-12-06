@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:layout="http://www.ultraq.net.nz/thymeleaf/layout"
+      layout:decorate="~{layouts/layout.html}">
+<head>
+    <meta charset="utf-8">
+    <title>달려라 맛차! #예약-관리자</title>
+    <style>
+        .pagination {
+            display: flex;
+            justify-content: center;
+            margin-top: 20px;
+        }
+        .pagination li {
+            margin: 0 5px;
+        }
+        .pagination a {
+            text-decoration: none;
+            color: #007bff;
+        }
+        .pagination a.active {
+            font-weight: bold;
+            color: #495057;
+        }
+        .pagination .previous, .pagination .next {
+            font-weight: bold;
+        }
+    </style>
+</head>
+<th:block layout:fragment="script">
+    <script th:inline="javascript">
+        $(document).ready(function () {
+
+            $(".removeGo").on("click", function (e) {
+                e.preventDefault();
+
+                if (confirm("정말로 예약을 취소하시겠습니까?")) {
+                    let reno = $(this).attr("data-reno");
+                    console.log(reno)
+                    $.ajax({
+                        type: "POST",
+                        url: "/reserve/remove",
+                        data: { reno: reno },
+                        success: function(response) {
+                            console.log(response)
+
+                            if(response == "잘못된 접근입니다."){
+                                alert(response)
+                                return false;
+                            }else {
+                                alert("삭제완료 글목록으로 이동");
+                            }
+                            window.location.href = "/reserve/list";
+                        },
+                        error: function(error) {
+                            console.log('error:' + error)
+                            alert("오류 발생");
+                        }
+                    });
+                }
+            });
+        });
+    </script>
+</th:block>
+<body>
+<div layout:fragment="content">
+    <div class="row">
+        <div class="col">
+            <div class="col-sm-12">
+                <h5 class="card-title text-center" style="color: #F25A38; font-weight: bold">예약 목록(관리자)</h5>
+                <hr>
+                <table style="width: 100%; border-collapse: separate; border-spacing: 10px 10px;">
+                    <thead style="height: 50px; padding: 20px;">
+                    <tr role="row">
+                        <th style="font-size: small; text-align: center">예약 번호</th>
+                        <th style="font-size: small; text-align: center">상호명</th>
+                        <th style="font-size: small; text-align: center">예약 상태</th>
+                        <th style="font-size: small; text-align: center">예약자</th>
+                        <th style="font-size: small; text-align: center">예약 일자</th>
+                    </tr>
+                    </thead>
+                    <tbody style="padding: 20px">
+                    <tr th:each="reserve : ${reserveDTOList}">
+                        <td class="" style="font-size: small; text-align: center">[[${reserve.reno}]]</td>
+                        <td class="" style="font-size: small; text-align: center">
+                            <a th:href="|@{/reserve/read(reno=${reserve.reno})}|" th:text="${reserve.truckName}" style="text-decoration-line:none; color: lightcoral;"></a>
+                        </td>
+                        <td class="" style="font-size: small; text-align: center">[[${reserve.reserveStatus}]]</td>
+                        <td class="" style="font-size: small; text-align: center" >[[${reserve.offerer}]]</td>
+                        <td class="" style="font-size: small; text-align: center">[[${#temporals.format(reserve.regDate, 'yyyy-MM-dd HH:mm')}]]</td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <!--페이징-->
+    <div class="row">
+        <div class="col-sm-12">
+            <div class="dataTables_paginate paging_simple_numbers" id="dataTables-example_paginate">
+                <ul class="pagination">
+                    <li th:if="${pageResponseDTO.start > 1}" class="paginate_button previous">
+                        <a th:href="|?page=${pageResponseDTO.start - 1}|" th:data-num="${pageResponseDTO.start - 1}">Previous</a>
+                    </li>
+                    <!--thymeleaf에는 순서를 표기하는 #numbers.sequence(시작, 끝) 가 있다.-->
+                    <th:block th:each="i: ${#numbers.sequence(pageResponseDTO.start, pageResponseDTO.end)}">
+                        <li th:class="${pageResponseDTO.page == i} ? 'paginate_button active':'paginate_button'" aria-controls="dataTables-example" tabindex="0">
+                            <a th:href="|?page=${i}|" th:data-num="${i}">[[${i}]]</a>
+                        </li>
+                    </th:block>
+
+                    <li th:if="${pageResponseDTO.next}" class="paginate_button next">
+                        <a th:href="|?page=${pageResponseDTO.end + 1}|" th:data-num="${pageResponseDTO.end + 1}">Next</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <!--페이징처리끝-->
+
+</div><!--content-->
+
+</body>
+</html>
